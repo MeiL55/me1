@@ -1,0 +1,649 @@
+{
+  "meta": {
+    "name": "Mei Li",
+    "version": "3",
+    "updated": "2026-12-08",
+    "sourceOfTruth": "This file. The demo in references/demo/index.html embeds a copy of this data (EXP, REG, GROUPS); keep them in sync.",
+    "tagline": "I build data systems that stay fast and correct at scale, and I study the people those systems are for.",
+    "identity": "A data systems person first, with a human-centered research side.",
+    "links": {
+      "github": "https://github.com/MeiL55",
+      "linkedin": "https://linkedin.com/in/mei-li",
+      "email": "maylapply123@gmail.com",
+      "resume": "/files/mei-li-cv.pdf"
+    },
+    "education": {
+      "school": "Georgia Institute of Technology",
+      "degree": "B.S. Computer Science (AI and Information Systems), Minor in Linguistics",
+      "time": "Aug 2023 – May 2027",
+      "gpa": "3.97 / 4.00"
+    }
+  },
+  "person": {
+    "id": "mei",
+    "label": "Mei Li",
+    "model": {
+      "id": "bust",
+      "shape": "Center person: a white plaster-style bust facing the camera, with long, curly dark-brown hair (rows of small dodecahedron curls falling from the head to the shoulders).",
+      "animation": "None. Not clickable.",
+      "why": "Mei."
+    }
+  },
+  "tags": {
+    "research": {
+      "label": "Research",
+      "color": "#a8445a"
+    },
+    "internship": {
+      "label": "Internship",
+      "color": "#2f6db5"
+    },
+    "build": {
+      "label": "Build",
+      "color": "#3d7a4f"
+    },
+    "community": {
+      "label": "Community",
+      "color": "#a8741a"
+    }
+  },
+  "regions": [
+    {
+      "id": "data",
+      "name": "Data Systems Optimization",
+      "terrain": "The peaks",
+      "scene": "peaks",
+      "color": "#4f6479",
+      "blurb": "Making data move fast, at scale, and stay correct: real-time replication, warehouse models, distributed query tuning, a vectorized query engine and OS scheduling.",
+      "worldPosition": [
+        -3.1,
+        -3.1
+      ],
+      "labelOffset": [
+        2,
+        2
+      ],
+      "nodes": [
+        {
+          "experience": "tesla",
+          "edgeLabel": "Engineered at"
+        },
+        {
+          "experience": "amazon",
+          "edgeLabel": "Engineered at"
+        },
+        {
+          "experience": "pgvectorize",
+          "edgeLabel": "Built"
+        },
+        {
+          "experience": "scheduler",
+          "edgeLabel": "Built"
+        }
+      ],
+      "links": [
+        {
+          "from": "pgvectorize",
+          "to": "scheduler",
+          "label": "systems from the inside"
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "name": "Systems for People",
+      "terrain": "The fields",
+      "scene": "farm",
+      "color": "#4d7a35",
+      "blurb": "Infrastructure someone uses every day: HR staff hiring, policy researchers querying spending, people asking video questions in plain language, demand planners reading live reports.",
+      "worldPosition": [
+        3.7,
+        -1.1
+      ],
+      "labelOffset": [
+        1,
+        1.9
+      ],
+      "nodes": [
+        {
+          "experience": "t4t",
+          "edgeLabel": "Shipped for HR at"
+        },
+        {
+          "experience": "clayton",
+          "edgeLabel": "Built for researchers at"
+        },
+        {
+          "experience": "d2i",
+          "edgeLabel": "Researches at"
+        },
+        {
+          "experience": "tesla",
+          "edgeLabel": "Built for planners at"
+        }
+      ],
+      "links": []
+    },
+    {
+      "id": "society",
+      "name": "People & Society",
+      "terrain": "The village",
+      "scene": "village",
+      "color": "#b65a37",
+      "blurb": "How people talk about AI and health online, how harm is felt, how bilinguals switch languages, and how students learn data science.",
+      "worldPosition": [
+        -1.1,
+        3.7
+      ],
+      "labelOffset": [
+        1.8,
+        1.8
+      ],
+      "nodes": [
+        {
+          "experience": "socweb",
+          "edgeLabel": "Researched at"
+        },
+        {
+          "experience": "codeswitch",
+          "edgeLabel": "Led (first author)"
+        },
+        {
+          "experience": "helen",
+          "edgeLabel": "Teaches as"
+        }
+      ],
+      "links": [
+        {
+          "from": "codeswitch",
+          "to": "socweb",
+          "label": "language as data"
+        }
+      ]
+    }
+  ],
+  "skillGroups": [
+    {
+      "name": "Languages",
+      "skills": [
+        "Python",
+        "SQL",
+        "TypeScript",
+        "C++",
+        "C"
+      ]
+    },
+    {
+      "name": "Data systems",
+      "skills": [
+        "Kafka",
+        "Flink",
+        "CDC",
+        "ClickHouse",
+        "Spark",
+        "Iceberg",
+        "SCD-2",
+        "Airflow",
+        "BigQuery",
+        "PostgreSQL internals",
+        "Arrow / Parquet",
+        "Vectorized execution",
+        "Entity resolution",
+        "Social media data"
+      ]
+    },
+    {
+      "name": "Systems & infra",
+      "skills": [
+        "Kubernetes",
+        "AWS CDK",
+        "S3",
+        "GCS",
+        "Docker",
+        "CI/CD",
+        "Concurrency",
+        "OS scheduling"
+      ]
+    },
+    {
+      "name": "AI & product",
+      "skills": [
+        "Agentic frameworks",
+        "Semantic layer",
+        "LLM evaluation",
+        "Whisper ASR",
+        "Flask",
+        "React",
+        "Celery",
+        "JWT auth"
+      ]
+    },
+    {
+      "name": "Human-centered methods",
+      "skills": [
+        "Human-labeled eval",
+        "Mixed methods",
+        "Experiment design",
+        "Prolific",
+        "Statistics",
+        "Linguistics",
+        "Stakeholder alignment",
+        "Teaching"
+      ]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "tesla",
+      "title": "Software Engineer Intern",
+      "shortLabel": "Tesla",
+      "org": "Tesla · Global Demand Planning",
+      "time": "Sep – Dec 2026",
+      "place": "Fremont, CA",
+      "tags": [
+        "internship",
+        "build"
+      ],
+      "summary": "Global Demand Planning matches demand to what gets built. I moved its reporting off daily batch refreshes and onto real-time replication from SQL Server to ClickHouse.",
+      "bullets": [
+        "Real-time CDC replication with Kafka and Flink for 200+ tables across 10+ databases.",
+        "An agentic framework that checks CDC eligibility, configures connectors and onboards tables: onboarding time down 70%, with 95% coverage.",
+        "Monitoring and recovery with Airflow on Kubernetes: stalled transfers detected 85% faster.",
+        "A YAML semantic layer that separates natural-language query generation from SQL execution, reaching 95% precision in evaluation."
+      ],
+      "skills": [
+        "Python",
+        "SQL",
+        "Kafka",
+        "Flink",
+        "CDC",
+        "ClickHouse",
+        "Airflow",
+        "Kubernetes",
+        "Agentic frameworks",
+        "Semantic layer"
+      ],
+      "regions": [
+        {
+          "region": "data",
+          "edgeLabel": "Engineered at"
+        },
+        {
+          "region": "people",
+          "edgeLabel": "Built for planners at"
+        }
+      ],
+      "model": {
+        "id": "tesla",
+        "shape": "Two low-poly cars on the pedestal: a red sedan (Model 3-like silhouette) and a white SUV (Model Y-like, taller roof). Extruded side profiles, dark window strips, black wheels.",
+        "animation": "The pair turns slowly all the time (0.15 rad/s). On hover the speed eases up to 2.8 rad/s, and eases back down when the pointer leaves.",
+        "why": "Global Demand Planning matches car demand to what gets built."
+      },
+      "why": ""
+    },
+    {
+      "id": "amazon",
+      "title": "Data Engineer Intern",
+      "shortLabel": "Amazon",
+      "org": "Amazon · Supply Chain Optimization Technologies",
+      "time": "Jun – Aug 2026",
+      "place": "Austin, TX",
+      "tags": [
+        "internship",
+        "build"
+      ],
+      "summary": "Item classification that feeds daily warehouse planning around the world.",
+      "bullets": [
+        "Unified classification across 25+ countries and 20+ sources, validated on 20B+ production records at 99.8% agreement.",
+        "An Iceberg model with SCD-2 that replaces daily full snapshots with incremental updates and full history.",
+        "An AWS pipeline in CDK with CI/CD and a data-quality triage agent: 3x the data in half the runtime.",
+        "Spark tuning (broadcast joins, shuffle partitioning, S3-backed shuffle): 3 hours down to 20 minutes per marketplace."
+      ],
+      "skills": [
+        "Python",
+        "SQL",
+        "Spark",
+        "Iceberg",
+        "SCD-2",
+        "AWS CDK",
+        "S3",
+        "CI/CD"
+      ],
+      "regions": [
+        {
+          "region": "data",
+          "edgeLabel": "Engineered at"
+        }
+      ],
+      "model": {
+        "id": "amazon",
+        "shape": "A warehouse with a gabled roof and an open door on the +x side, a conveyor belt on legs leading into the door, 5 cardboard boxes on the belt.",
+        "animation": "Boxes ride the conveyor into the door in a continuous loop (period about 4.5 s). On hover the belt runs about 2.3x faster.",
+        "why": "Supply Chain Optimization: goods keep flowing in."
+      },
+      "why": ""
+    },
+    {
+      "id": "t4t",
+      "title": "Software Engineer Intern",
+      "shortLabel": "Teens 4 Teens",
+      "org": "Teens 4 Teens",
+      "time": "Jun – Sep 2025",
+      "place": "Charlotte, NC",
+      "tags": [
+        "internship",
+        "build",
+        "community"
+      ],
+      "summary": "An application tracking system that HR staff and applicants use directly.",
+      "bullets": [
+        "Led a Flask, React and TypeScript system used by 10+ HR staff and 100+ applicants, saving 20+ hours each hiring cycle.",
+        "Celery workflows automated resume processing and cut manual HR work by 70%.",
+        "JWT auth with secure cookies, and a versioned, access-controlled S3 store for resumes.",
+        "Aligned stakeholders on release standards; rolled out with Docker on Vercel and Railway."
+      ],
+      "skills": [
+        "TypeScript",
+        "Flask",
+        "React",
+        "Celery",
+        "JWT auth",
+        "S3",
+        "Docker",
+        "Stakeholder alignment"
+      ],
+      "regions": [
+        {
+          "region": "people",
+          "edgeLabel": "Shipped for HR at"
+        }
+      ],
+      "model": {
+        "id": "school",
+        "shape": "A small building with a blue pyramid roof, a door, a flagpole with an orange flag, and one small person outside.",
+        "animation": "None.",
+        "why": "A user-facing hiring system for an organization."
+      },
+      "why": ""
+    },
+    {
+      "id": "clayton",
+      "title": "Research Assistant",
+      "shortLabel": "Clayton Lab",
+      "org": "Clayton Lab · Georgia Tech School of City and Regional Planning",
+      "time": "Sep – Dec 2025",
+      "place": "Atlanta, GA",
+      "tags": [
+        "research",
+        "build"
+      ],
+      "summary": "A data platform on Google Cloud that lets policy researchers query government spending without processing it by hand.",
+      "bullets": [
+        "Separated storage (GCS), processing (Spark) and analytics (BigQuery) for 20M+ records.",
+        "LLM-assisted validation for matching entities across sources, saving 10 hours of manual checks.",
+        "Airflow DAGs that keep the datasets ingested, transformed and in sync."
+      ],
+      "skills": [
+        "Spark",
+        "Airflow",
+        "BigQuery",
+        "GCS",
+        "Entity resolution",
+        "LLM evaluation"
+      ],
+      "regions": [
+        {
+          "region": "people",
+          "edgeLabel": "Built for researchers at"
+        }
+      ],
+      "model": {
+        "id": "civic",
+        "shape": "A government building: base, columns, entablature, drum and dome. A generic soft-blue cloud floats above it, with a dashed line down to the dome. (Not the Google Cloud logo; never draw brand logos.)",
+        "animation": "The cloud bobs gently (sine, 1.4 rad/s, amplitude 0.04).",
+        "why": "A cloud data platform for policy researchers."
+      },
+      "why": ""
+    },
+    {
+      "id": "d2i",
+      "title": "Research Assistant",
+      "shortLabel": "D2I Lab",
+      "org": "Data-to-Insights Lab · Georgia Tech · Prof. Kexin Rong",
+      "time": "Aug 2025 – present",
+      "place": "Atlanta, GA",
+      "tags": [
+        "research"
+      ],
+      "summary": "Evaluation and correctness work on WayPoint, a system that lets people query video in plain language (SIGMOD 2026 demo, acknowledged contributor).",
+      "bullets": [
+        "Designed 15 evaluation queries that measure whether results match what a person meant.",
+        "Traced retrieval errors to motion predicates and fixed a 10x unit mismatch between degrees per frame and degrees per second.",
+        "Refined top-k prompt templates and let evaluation reuse labeled data: runtime down 80%."
+      ],
+      "skills": [
+        "Python",
+        "LLM evaluation",
+        "Human-labeled eval"
+      ],
+      "regions": [
+        {
+          "region": "people",
+          "edgeLabel": "Researches at"
+        }
+      ],
+      "model": {
+        "id": "camera",
+        "shape": "A video camera on a pole: grey body, dark lens with a light-blue glass dot.",
+        "animation": "None.",
+        "why": "WayPoint lets people query video in natural language."
+      },
+      "why": ""
+    },
+    {
+      "id": "socweb",
+      "title": "Research Assistant",
+      "shortLabel": "SocWeB Lab",
+      "org": "Social Dynamics and Wellbeing Lab · Georgia Tech · Prof. Munmun De Choudhury",
+      "time": "Aug 2024 – Dec 2025",
+      "place": "Atlanta, GA",
+      "tags": [
+        "research",
+        "build"
+      ],
+      "summary": "Social media, health and harm: collecting what people post about AI in health at scale, and keeping people in the loop when judging it.",
+      "bullets": [
+        "Built an end-to-end pipeline over 200K+ YouTube videos: collection, metadata extraction, transcription and content classification.",
+        "Checked Whisper on sampled videos before transcribing 1,000+ hours of audio, with fault-tolerant execution.",
+        "Benchmarked 4 LLMs for few-shot classification against human-reviewed labels on 2,000+ samples.",
+        "Co-author, CHI 2026: “AI as We Describe It: How Large Language Models and Their Applications in Health are Represented Across Channels of Public Discourse.”",
+        "Mixed-methods analysis of responses from 303 participants on anti-Asian hate during COVID-19, which identified six dimensions of perceived harm (co-author, under review)."
+      ],
+      "skills": [
+        "Python",
+        "Social media data",
+        "Whisper ASR",
+        "LLM evaluation",
+        "Human-labeled eval",
+        "Mixed methods"
+      ],
+      "regions": [
+        {
+          "region": "society",
+          "edgeLabel": "Researched at"
+        }
+      ],
+      "model": {
+        "id": "social",
+        "shape": "A phone standing at 45 degrees showing a feed of three colored cards with small red like dots, with three small people next to it.",
+        "animation": "Hearts, a speech bubble and a green check mark float up from the phone and fade in and out (sine opacity), looping; twice as fast on hover.",
+        "why": "Social media data, but the point is the people in it."
+      },
+      "why": ""
+    },
+    {
+      "id": "pgvectorize",
+      "title": "pgVectorize",
+      "shortLabel": "Project · PostgreSQL extension",
+      "org": "Personal project",
+      "time": "Mar – Apr 2026",
+      "place": "Atlanta, GA",
+      "tags": [
+        "build"
+      ],
+      "summary": "Vectorized query execution inside PostgreSQL, over Parquet data.",
+      "bullets": [
+        "A PostgreSQL extension that runs queries in batches over Parquet data, using an Arrow-based columnar memory model, a Parquet foreign data wrapper and deferred devectorization.",
+        "Planner rewrites plus batch-based scan, filter, aggregation and hash join operators: over 1.1x faster than PostgreSQL’s row-based execution on OLAP workloads."
+      ],
+      "skills": [
+        "C++",
+        "PostgreSQL internals",
+        "Arrow / Parquet",
+        "Vectorized execution"
+      ],
+      "regions": [
+        {
+          "region": "data",
+          "edgeLabel": "Built"
+        }
+      ],
+      "model": {
+        "id": "pgvec",
+        "shape": "A stack of three database discs, beside four colored columns of small cells (a columnar, Arrow-style layout).",
+        "animation": "One row of cells lights up at a time across all four columns, stepping upward (about 2.5 rows/s; 7 rows/s on hover), to suggest batch-at-a-time vectorized execution.",
+        "why": "Vectorized execution over columnar data."
+      },
+      "why": ""
+    },
+    {
+      "id": "scheduler",
+      "title": "Process Scheduling Simulator",
+      "shortLabel": "Project · OS scheduling",
+      "org": "Course project, Georgia Tech",
+      "time": "Mar – Apr 2025",
+      "place": "Atlanta, GA",
+      "tags": [
+        "build"
+      ],
+      "summary": "Four CPU scheduling policies in a multiprocessor OS simulator, compared on throughput and fairness.",
+      "bullets": [
+        "Implemented FCFS, Round-Robin, Preemptive Priority with Aging, and Shortest Remaining Time First, with mutex locks and condition variables for thread-safe scheduling.",
+        "Benchmarked the algorithms on 1 to 4 simulated CPU cores and visualized process state transitions as Gantt charts."
+      ],
+      "skills": [
+        "C",
+        "Concurrency",
+        "OS scheduling"
+      ],
+      "regions": [
+        {
+          "region": "data",
+          "edgeLabel": "Built"
+        }
+      ],
+      "model": {
+        "id": "cpu",
+        "shape": "A CPU package: green board, dark chip, gold pins on four sides, 4 core tiles in a 2x2 grid, and 4 small colored bars behind it like a live Gantt/load chart.",
+        "animation": "Round-robin: one core glows orange at a time (2 switches/s; 6/s on hover). The 4 bars rise and fall out of phase.",
+        "why": "Process scheduling across 1 to 4 cores."
+      },
+      "why": ""
+    },
+    {
+      "id": "codeswitch",
+      "title": "Undergraduate Researcher",
+      "shortLabel": "Code-switching study",
+      "org": "English–Mandarin Code-Switching · Georgia Tech · Prof. Hongchen Wu",
+      "time": "Jan – Aug 2025",
+      "place": "Atlanta, GA",
+      "tags": [
+        "research"
+      ],
+      "summary": "When does switching between English and Mandarin in the middle of a sentence start to feel wrong?",
+      "bullets": [
+        "Designed a factorial acceptability-judgment experiment over 120 target sentences, varying constituent size, syntactic category, matrix language, word order and script.",
+        "Ran it on Prolific with randomized stimuli, filler checks and bilingual proficiency screening: 6,360 valid judgments from 53 participants.",
+        "Friedman tests, Wilcoxon signed-rank tests and aligned rank transform ANOVA with Bonferroni correction found a threshold effect in constituent size.",
+        "Presented as first author at NACCL-38 (2026)."
+      ],
+      "skills": [
+        "Experiment design",
+        "Prolific",
+        "Statistics",
+        "Linguistics"
+      ],
+      "regions": [
+        {
+          "region": "society",
+          "edgeLabel": "Led (first author)"
+        }
+      ],
+      "model": {
+        "id": "bubbles",
+        "shape": "Two speech bubbles at different heights: an orange one labeled \"Hi\" and a blue one labeled \"你好\" (text drawn on canvas sprites).",
+        "animation": "On hover both bubbles bob up and down out of phase.",
+        "why": "English–Mandarin code-switching."
+      },
+      "why": ""
+    },
+    {
+      "id": "helen",
+      "title": "Helen Fellow",
+      "shortLabel": "Data Science TA",
+      "org": "Data Science TA · Georgia Tech, NCWIT",
+      "time": "Fall 2025 – Spring 2027",
+      "place": "Atlanta, GA",
+      "tags": [
+        "community"
+      ],
+      "summary": "Teaching data science to first-generation and low-income high school students.",
+      "bullets": [
+        "Python, data cleaning, statistics, exploratory analysis and visualization.",
+        "Mentoring student-led projects from the research question to what the results mean."
+      ],
+      "skills": [
+        "Python",
+        "Teaching"
+      ],
+      "regions": [
+        {
+          "region": "society",
+          "edgeLabel": "Teaches as"
+        }
+      ],
+      "model": {
+        "id": "chalkboard",
+        "shape": "An easel with a green chalkboard showing a small yellow bar chart, and two small students in front.",
+        "animation": "None.",
+        "why": "Teaching data science."
+      },
+      "why": ""
+    }
+  ],
+  "notIncludedYet": {
+    "honors": [
+      "President’s Undergraduate Research Award (PURA), $2,000 salary funding, Fall 2026",
+      "Helen Fellowship, $20,000, Computing Education, Fall 2025 – Spring 2027",
+      "PURA, $1,000 travel funding, Spring 2026",
+      "Liang Prodigy Scholarship, $60,000 merit scholarship, Fall 2023 – Spring 2027"
+    ],
+    "publications": [
+      "Zhou, Zhang, Li, Horne, De Choudhury. AI as We Describe It. CHI 2026, Barcelona. DOI 10.1145/3772318.3790316.",
+      "Zhou, Zhang, Li, Verma, Kumar, De Choudhury. Dimensions of Harm in Hate Speech Fueled by Public Health Crises. JMIR Preprints #115658, under review.",
+      "Li (presenter), Wu. When Switching Gets Harder. NACCL-38, May 2026, George Washington University."
+    ],
+    "coursework": [
+      "Systems and Networks",
+      "Computer Networks",
+      "Database Technologies",
+      "Machine Learning",
+      "Advanced Database Implementation (graduate)",
+      "Computer Vision (graduate)"
+    ]
+  },
+  "openQuestions": [
+    "Every experience has an empty `why`: Mei should write, in her own words, why she did it. Do not invent these.",
+    "Edge labels (e.g. \"Built for planners at\") and link labels (\"language as data\", \"systems from the inside\") are drafts; Mei may rewrite them."
+  ]
+}

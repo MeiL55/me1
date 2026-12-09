@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Design tokens from the skill's "Visual style" section. */
+:root {
+  color-scheme: light dark;
+  --bg: #f5f4ef;
+  --ink: #1d1c1a;
+  --muted: #6b6862;
+  --line: #d9d6cc;
+  --card: #ffffff;
+  --edge-bg: #efedf8;
+  --edge-ink: #4a3fae;
+  --link-bg: #f3f1ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a;
+    --ink: #ecebe6;
+    --muted: #a6a39b;
+    --line: #34373d;
+    --card: #1d2025;
+    --edge-bg: #2a2840;
+    --edge-ink: #c9c3ff;
+    --link-bg: #2a2b2f;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-person: #1d1c1a;
+  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), "Space Grotesk", Inter, sans-serif;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    min-width: 0;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 var(--font-sans);
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .band {
+    padding: clamp(22px, 3.5vw, 48px) max(5vw, 16px);
+  }
+  .band-in {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+}
+
+/* Skill wires (written as raw SVG paths every frame by <WirePlacer>). */
+.wires path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.28;
+  transition: opacity 0.15s;
+}
+.wires path.on {
+  stroke: var(--ink);
+  opacity: 0.9;
+  stroke-width: 1.3;
+}
+.wires path.off {
+  opacity: 0.07;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
