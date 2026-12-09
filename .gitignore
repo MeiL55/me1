@@ -1,0 +1,15 @@
+# deps / build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# local only (never committed or deployed)
+.claude/
+mei-portfolio-map.skill
+
+# misc
+.DS_Store
+*.log
+.env*
