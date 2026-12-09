@@ -4,11 +4,13 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import { Drawer } from "@/components/Drawer";
-import { regionById, type RegionId } from "@/lib/graph";
+import { experienceById, regionById, type RegionId, type TagId } from "@/lib/graph";
 import { layoutRegion } from "@/lib/layout";
 import { takePendingOpen, type View } from "@/lib/route";
 import { LabelLayer, LabelPlacer } from "./labels";
-import { LabelRegistry, StageContext, type StageApi } from "./stageContext";
+import { SkillBoxes } from "./SkillBoxes";
+import { LabelRegistry, StageContext, WireRegistry, type StageApi } from "./stageContext";
+import { WirePlacer } from "./wires";
 import { RegionLabels, RegionScene } from "./RegionScene";
 import { WorldLabels, WorldScene } from "./WorldScene";
 
@@ -54,8 +56,10 @@ function Turntable({ rot, children }: { rot: React.RefObject<Rotation>; children
   return <group ref={group}>{children}</group>;
 }
 
-export default function Stage({ view }: { view: View }) {
+export default function Stage({ view, activeTags }: { view: View; activeTags: Set<TagId> }) {
   const wrap = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
   const rot = useRef<Rotation>({ target: 0, current: 0 });
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);
   const lastGestureWasDrag = useRef(false);
@@ -88,6 +92,49 @@ export default function Stage({ view }: { view: View }) {
   const region = view === "world" ? null : regionById(view);
   const placements = useMemo(() => (region ? layoutRegion(region, narrow) : []), [region, narrow]);
 
+  // Skills: hovering a chip traces it; clicking pins it (touch has no hover).
+  const [hoverSkill, setHoverSkill] = useState<string | null>(null);
+  const [pinnedSkill, setPinnedSkill] = useState<string | null>(null);
+  const activeSkill = hoverSkill ?? pinnedSkill;
+  const togglePin = useCallback((s: string) => setPinnedSkill((p) => (p === s ? null : s)), []);
+
+  const exps = useMemo(() => placements.map((p) => experienceById(p.id)), [placements]);
+  const usedSkills = useMemo(() => new Set(exps.flatMap((e) => e.skills)), [exps]);
+  // Tag filter: experiences with none of the active tags are dimmed and lose their wires.
+  const dimmed = useMemo(
+    () => new Set(exps.filter((e) => !e.tags.some((t) => activeTags.has(t))).map((e) => e.id)),
+    [exps, activeTags],
+  );
+  const highlighted = useMemo(
+    () =>
+      new Set(
+        exps
+          .filter((e) => e.id === hoverNode || (activeSkill !== null && e.skills.includes(activeSkill)))
+          .map((e) => e.id),
+      ),
+    [exps, hoverNode, activeSkill],
+  );
+  const litSkills = useMemo(() => {
+    const lit = new Set(hoverNode ? experienceById(hoverNode).skills : []);
+    if (activeSkill) lit.add(activeSkill);
+    return lit;
+  }, [hoverNode, activeSkill]);
+
+  // Hand the per-render state to the per-frame wire drawer.
+  useLayoutEffect(() => {
+    const W = api.wires;
+    W.svg = svg.current;
+    W.root = root.current;
+    W.hoverNode = hoverNode;
+    W.activeSkill = activeSkill;
+    W.nodes = placements.map((p) => ({
+      id: p.id,
+      skills: experienceById(p.id).skills,
+      dim: dimmed.has(p.id),
+      above: p.back,
+    }));
+  });
+
   const setCursor = () => {
     if (wrap.current)
       wrap.current.style.cursor = drag.current?.moved ? "grabbing" : pointerOver.current ? "pointer" : "grab";
@@ -96,6 +143,7 @@ export default function Stage({ view }: { view: View }) {
   const api = useMemo<StageApi>(
     () => ({
       labels: new LabelRegistry(),
+      wires: new WireRegistry(),
       wasDrag: () => lastGestureWasDrag.current,
       setPointer: (on) => {
         pointerOver.current = on;
@@ -112,6 +160,8 @@ export default function Stage({ view }: { view: View }) {
     clearTimeout(hoverTimer.current);
     setHoverRegion(null);
     setHoverNode(null);
+    setHoverSkill(null);
+    setPinnedSkill(null);
     // A jump from another region's drawer reopens the same experience here.
     setOpenId(takePendingOpen());
     setCursor();
@@ -147,51 +197,69 @@ export default function Stage({ view }: { view: View }) {
   const regionProps = region && {
     region,
     placements,
-    hover: hoverNode,
+    highlighted,
+    dimmed,
     setHover: setHoverNode,
     onOpen: setOpenId,
   };
 
   return (
     <StageContext.Provider value={api}>
-      {/* The drawer overlays the map from the right; under 600px it flows below it. */}
-      <div className="relative">
-        <div
-          ref={wrap}
-          onPointerDown={onPointerDown}
-          className="relative h-[clamp(460px,52vw,620px)] cursor-grab touch-pan-y select-none max-[700px]:h-[520px]"
-        >
-          <Canvas
-            orthographic
-            camera={{ manual: true, near: 0.1, far: 200, position: [20, 17.6, 20] }}
-            dpr={[1, 2]}
-            gl={{ antialias: true, alpha: true }}
-            legacy
-            linear
-            flat
-            aria-label="Interactive 3D map"
+      <div ref={root} className="relative">
+        {region && (
+          <SkillBoxes
+            used={usedSkills}
+            lit={litSkills}
+            pinned={pinnedSkill}
+            setHoverSkill={setHoverSkill}
+            togglePin={togglePin}
+          />
+        )}
+        <svg
+          ref={svg}
+          aria-hidden="true"
+          className="wires pointer-events-none absolute inset-0 z-[1] size-full overflow-visible max-[700px]:hidden"
+        />
+        {/* The drawer overlays the map from the right; under 600px it flows below it. */}
+        <div className="relative">
+          <div
+            ref={wrap}
+            onPointerDown={onPointerDown}
+            className="relative h-[clamp(460px,52vw,620px)] cursor-grab touch-pan-y select-none max-[700px]:h-[520px]"
           >
-            <CameraRig view={view} />
-            <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
-            <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
-            <Turntable rot={rot}>
+            <Canvas
+              orthographic
+              camera={{ manual: true, near: 0.1, far: 200, position: [20, 17.6, 20] }}
+              dpr={[1, 2]}
+              gl={{ antialias: true, alpha: true }}
+              legacy
+              linear
+              flat
+              aria-label="Interactive 3D map"
+            >
+              <CameraRig view={view} />
+              <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
+              <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
+              <Turntable rot={rot}>
+                {regionProps ? (
+                  <RegionScene key={regionProps.region.id} {...regionProps} />
+                ) : (
+                  <WorldScene hover={hoverRegion} setHover={setHover} />
+                )}
+              </Turntable>
+              <LabelPlacer />
+              <WirePlacer />
+            </Canvas>
+            <LabelLayer>
               {regionProps ? (
-                <RegionScene key={regionProps.region.id} {...regionProps} />
+                <RegionLabels key={regionProps.region.id} {...regionProps} />
               ) : (
-                <WorldScene hover={hoverRegion} setHover={setHover} />
+                <WorldLabels hover={hoverRegion} setHover={setHover} />
               )}
-            </Turntable>
-            <LabelPlacer />
-          </Canvas>
-          <LabelLayer>
-            {regionProps ? (
-              <RegionLabels key={regionProps.region.id} {...regionProps} />
-            ) : (
-              <WorldLabels hover={hoverRegion} setHover={setHover} />
-            )}
-          </LabelLayer>
+            </LabelLayer>
+          </div>
+          {region && openId && <Drawer id={openId} view={view} onClose={closeDrawer} />}
         </div>
-        {region && openId && <Drawer id={openId} view={view} onClose={closeDrawer} />}
       </div>
     </StageContext.Provider>
   );

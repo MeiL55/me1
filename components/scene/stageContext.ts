@@ -25,12 +25,31 @@ export class LabelRegistry {
   }
 }
 
+/**
+ * What <WirePlacer> needs to draw the skill wires each frame (demo: drawWires()).
+ * The DOM side registers elements; Stage syncs the per-render state.
+ */
+export class WireRegistry {
+  svg: SVGSVGElement | null = null;
+  root: HTMLElement | null = null;
+  chips = new Map<string, HTMLElement>();
+  nodes: { id: string; skills: string[]; dim: boolean; above: boolean }[] = [];
+  hoverNode: string | null = null;
+  activeSkill: string | null = null;
+
+  setChip(skill: string, el: HTMLElement | null) {
+    if (el) this.chips.set(skill, el);
+    else this.chips.delete(skill);
+  }
+}
+
 export interface StageApi {
   /** True if the pointer gesture that produced this click was a drag (moved over 4px). */
   wasDrag(): boolean;
   /** Show the pointer cursor over something clickable (grab otherwise). */
   setPointer(on: boolean): void;
   labels: LabelRegistry;
+  wires: WireRegistry;
 }
 
 export const StageContext = createContext<StageApi | null>(null);

@@ -1,6 +1,8 @@
 "use client";
 
 import type { ThreeEvent } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import type * as THREE from "three";
 import { experienceById, graph, type Region } from "@/lib/graph";
 import { EDGE_LABEL_T, MEI_POS, MINIATURE, type NodePlacement } from "@/lib/layout";
 import { Anchor, Label } from "./labels";
@@ -11,10 +13,15 @@ import { Terrain } from "./terrains";
 export interface RegionProps {
   region: Region;
   placements: NodePlacement[];
-  hover: string | null;
+  /** Experiences whose label gets a ring: the hovered one, or every user of the active skill. */
+  highlighted: Set<string>;
+  /** Experiences with none of the active tags. */
+  dimmed: Set<string>;
   setHover: (id: string | null) => void;
   onOpen: (id: string) => void;
 }
+
+const DIM_OPACITY = 0.15;
 
 const MEI_COLOR = 0x8a80d6; // edges from Mei
 const LINK_COLOR = 0xb3ad9f; // links between experiences
@@ -22,7 +29,7 @@ const MODEL_SCALE = 1.15;
 const BUST_SCALE = 1.3;
 
 /** Region close-up (3D): board, Mei, one pedestal per experience, edges, links, terrain miniature. */
-export function RegionScene({ region, placements, setHover, onOpen }: RegionProps) {
+export function RegionScene({ region, placements, dimmed, setHover, onOpen }: RegionProps) {
   const [mx, mz] = MEI_POS;
   const at = new Map(placements.map((p) => [p.id, p]));
   return (
@@ -45,7 +52,7 @@ export function RegionScene({ region, placements, setHover, onOpen }: RegionProp
             id={`edge:${p.id}`}
             position={[mx + (p.x - mx) * EDGE_LABEL_T, 0.05, mz + (p.z - mz) * EDGE_LABEL_T]}
           />
-          <ExperienceNode placement={p} setHover={setHover} onOpen={onOpen} />
+          <ExperienceNode placement={p} dim={dimmed.has(p.id)} setHover={setHover} onOpen={onOpen} />
         </group>
       ))}
 
@@ -69,16 +76,31 @@ export function RegionScene({ region, placements, setHover, onOpen }: RegionProp
 
 function ExperienceNode({
   placement: p,
+  dim,
   setHover,
   onOpen,
 }: {
   placement: NodePlacement;
+  dim: boolean;
   setHover: (id: string | null) => void;
   onOpen: (id: string) => void;
 }) {
   const stage = useStage();
+  const group = useRef<THREE.Group>(null);
+
+  // Tag filter: fade everything on this pedestal (meshes, outlines, sprites) to 15%.
+  useEffect(() => {
+    group.current?.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if (!m || Array.isArray(m)) return;
+      m.userData.baseOpacity ??= m.opacity;
+      m.opacity = dim ? DIM_OPACITY : m.userData.baseOpacity;
+    });
+  }, [dim]);
+
   return (
     <group
+      ref={group}
       position={[p.x, 0, p.z]}
       onPointerOver={(e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
@@ -108,7 +130,7 @@ function ExperienceNode({
 }
 
 /** Region close-up (HTML): Mei's pill, experience labels, edge labels, link labels. */
-export function RegionLabels({ region, placements, hover, setHover, onOpen }: RegionProps) {
+export function RegionLabels({ region, placements, highlighted, dimmed, setHover, onOpen }: RegionProps) {
   const stage = useStage();
   return (
     <>
@@ -120,6 +142,7 @@ export function RegionLabels({ region, placements, hover, setHover, onOpen }: Re
 
       {placements.map((p) => {
         const e = experienceById(p.id);
+        const on = highlighted.has(p.id);
         return (
           <Label key={p.id} id={`node:${p.id}`} mode={p.back ? "above" : "below"} off={p.back ? -6 : 30}>
             <button
@@ -131,10 +154,12 @@ export function RegionLabels({ region, placements, hover, setHover, onOpen }: Re
               onPointerLeave={() => setHover(null)}
               onFocus={() => setHover(p.id)}
               onBlur={() => setHover(null)}
-              className="rounded-[10px] px-[11px] pt-1.5 pb-[7px] text-center text-[12.5px] leading-[1.3] text-white transition-[opacity,box-shadow] duration-200 max-[700px]:px-2 max-[700px]:py-[5px]"
+              className={`rounded-[10px] px-[11px] pt-1.5 pb-[7px] text-center text-[12.5px] leading-[1.3] text-white transition-[opacity,box-shadow] duration-200 max-[700px]:px-2 max-[700px]:py-[5px] ${
+                dimmed.has(p.id) ? "opacity-[.22]" : ""
+              }`}
               style={{
                 background: region.color,
-                boxShadow: hover === p.id ? `0 0 0 3px var(--bg), 0 0 0 5px ${region.color}` : undefined,
+                boxShadow: on ? `0 0 0 3px var(--bg), 0 0 0 5px ${region.color}` : undefined,
               }}
             >
               <b className="block text-sm font-semibold max-[700px]:hidden">{e.title}</b>

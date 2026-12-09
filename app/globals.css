@@ -71,6 +71,24 @@
   }
 }
 
+/* Skill wires (written as raw SVG paths every frame by <WirePlacer>). */
+.wires path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.28;
+  transition: opacity 0.15s;
+}
+.wires path.on {
+  stroke: var(--ink);
+  opacity: 0.9;
+  stroke-width: 1.3;
+}
+.wires path.off {
+  opacity: 0.07;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

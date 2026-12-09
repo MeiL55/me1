@@ -69,7 +69,7 @@ export function MapSection() {
           className="relative isolate mt-[22px] transition-opacity duration-[180ms]"
           style={{ opacity: fading ? 0 : 1 }}
         >
-          <Stage view={view} />
+          <Stage view={view} activeTags={activeTags} />
         </div>
 
         <div className="mt-3.5 flex flex-wrap justify-between gap-x-6 gap-y-2.5 text-sm text-muted">
