@@ -59,3 +59,7 @@ export function useStage(): StageApi {
   if (!s) throw new Error("useStage must be used inside <Stage>");
   return s;
 }
+
+/** True when the user prefers reduced motion: idle animations pause, eases snap. */
+export const MotionContext = createContext(false);
+export const useMotion = () => useContext(MotionContext);

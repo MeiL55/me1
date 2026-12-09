@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type FC, type Ref } from "react";
 import * as THREE from "three";
 import { Dashed, Part } from "./parts";
+import { useMotion } from "./stageContext";
 
 // One component per model, ported from the demo's MODELS.* builders.
 // The shape and animation of each is specified in graph.json (experiences[].model).
@@ -23,6 +24,20 @@ const setAt = (refs: MeshRefs, i: number) => (el: THREE.Mesh | null) => {
 };
 const emissive = (m: THREE.Mesh | null, hex: number) =>
   ((m?.material as THREE.MeshLambertMaterial | undefined)?.emissive.setHex(hex));
+
+/**
+ * Per-model animation clock. Under prefers-reduced-motion the idle animations
+ * pause: time only advances while the experience is hovered.
+ */
+function useAnim(hovered: boolean, cb: (t: number, dt: number) => void) {
+  const reduced = useMotion();
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    const step = hovered || !reduced ? dt : 0;
+    t.current += step;
+    cb(t.current, step);
+  });
+}
 
 /* ---------- small shared props ---------- */
 
@@ -165,8 +180,7 @@ function Floaters({
   speed: number;
 } & ModelProps) {
   const refs = useRef<(THREE.Sprite | null)[]>([]);
-  useFrame(({ clock }) => {
-    const now = clock.elapsedTime;
+  useAnim(hovered, (now) => {
     refs.current.forEach((o, i) => {
       if (!o) return;
       const f = (now * (hovered ? speed * 2 : speed) + i / items.length) % 1;
@@ -279,7 +293,7 @@ export function Bust() {
 const Tesla: FC<ModelProps> = ({ hovered }) => {
   const turn = useRef<THREE.Group>(null);
   const speed = useRef(0.15);
-  useFrame((_, dt) => {
+  useAnim(hovered, (_, dt) => {
     speed.current += ((hovered ? 2.8 : 0.15) - speed.current) * Math.min(1, dt * 4);
     if (turn.current) turn.current.rotation.y += speed.current * dt;
   });
@@ -296,9 +310,9 @@ const Tesla: FC<ModelProps> = ({ hovered }) => {
 /** Amazon: warehouse with an open door; boxes ride the conveyor in, faster on hover. */
 const Amazon: FC<ModelProps> = ({ hovered }) => {
   const boxes = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
+  useAnim(hovered, (now) => {
     boxes.current.forEach((b, i) => {
-      if (b) b.position.x = 0.8 - ((clock.elapsedTime * (hovered ? 0.5 : 0.22) + i / 5) % 1) * 0.66;
+      if (b) b.position.x = 0.8 - ((now * (hovered ? 0.5 : 0.22) + i / 5) % 1) * 0.66;
     });
   });
   return (
@@ -321,8 +335,8 @@ const Amazon: FC<ModelProps> = ({ hovered }) => {
 const PG_COLS = [0x9cc3a8, 0xe7c27d, 0xe7a07c, 0xa8b9e0];
 const PgVec: FC<ModelProps> = ({ hovered }) => {
   const cells = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
-    const row = Math.floor(clock.elapsedTime * (hovered ? 7 : 2.5)) % 6;
+  useAnim(hovered, (now) => {
+    const row = Math.floor(now * (hovered ? 7 : 2.5)) % 6;
     cells.current.forEach((m, i) => emissive(m, i % 6 === row ? 0x4a4a4a : 0));
   });
   return (
@@ -352,8 +366,7 @@ const BAR_COLORS = [0xe7a07c, 0x9cc3a8, 0xe7c27d, 0xa8b9e0];
 const Cpu: FC<ModelProps> = ({ hovered }) => {
   const cores = useRef<(THREE.Mesh | null)[]>([]);
   const bars = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
-    const now = clock.elapsedTime;
+  useAnim(hovered, (now) => {
     const k = Math.floor(now * (hovered ? 6 : 2)) % 4;
     cores.current.forEach((c, i) => emissive(c, i === k ? 0x9a5a20 : 0));
     bars.current.forEach((b, i) => {
@@ -406,10 +419,10 @@ const Camera: FC<ModelProps> = () => (
 
 /** Clayton Lab: domed civic building, a generic cloud above that bobs gently. */
 const CLOUD: [number, number, number][] = [[0, 0, 0.17], [-0.17, -0.04, 0.13], [0.16, -0.05, 0.12], [0.05, 0.1, 0.12]];
-const Civic: FC<ModelProps> = () => {
+const Civic: FC<ModelProps> = ({ hovered }) => {
   const cloud = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (cloud.current) cloud.current.position.y = 1.18 + Math.sin(clock.elapsedTime * 1.4) * 0.04;
+  useAnim(hovered, (now) => {
+    if (cloud.current) cloud.current.position.y = 1.18 + Math.sin(now * 1.4) * 0.04;
   });
   return (
     <>
@@ -466,9 +479,8 @@ const NIHAO = DRAW.text("你好", "#163c63");
 const Bubbles: FC<ModelProps> = ({ hovered }) => {
   const a = useRef<THREE.Group>(null);
   const b = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
+  useAnim(hovered, (now) => {
     const k = hovered ? 1 : 0;
-    const now = clock.elapsedTime;
     if (a.current) a.current.position.y = Math.sin(now * 2) * 0.04 * k;
     if (b.current) b.current.position.y = Math.cos(now * 2) * 0.04 * k;
   });

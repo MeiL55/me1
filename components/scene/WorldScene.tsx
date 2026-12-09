@@ -8,7 +8,8 @@ import { graph, type Region, type RegionId } from "@/lib/graph";
 import { go } from "@/lib/route";
 import { Anchor, Label } from "./labels";
 import { Board, Dashed } from "./parts";
-import { useStage } from "./stageContext";
+import { useNoHover } from "@/lib/media";
+import { useMotion, useStage } from "./stageContext";
 import { Terrain } from "./terrains";
 
 const LIFT = 0.28;
@@ -53,11 +54,12 @@ function RegionTerrain({
 }) {
   const stage = useStage();
   const group = useRef<THREE.Group>(null);
+  const reduced = useMotion();
 
-  // Hovered terrain eases up by LIFT; its label anchor rides along.
+  // Hovered terrain eases up by LIFT (snaps under reduced motion); its label anchor rides along.
   useFrame(() => {
     const g = group.current;
-    if (g) g.position.y += ((hovered ? LIFT : 0) - g.position.y) * 0.15;
+    if (g) g.position.y += ((hovered ? LIFT : 0) - g.position.y) * (reduced ? 1 : 0.15);
   });
 
   return (
@@ -87,16 +89,18 @@ function RegionTerrain({
 /**
  * World view (HTML): one label per region, below its anchor.
  * Labels stay hidden so they don't cover the terrains; hovering a terrain
- * (or focusing its label with the keyboard) shows it.
+ * (or focusing its label with the keyboard) shows it. Touch screens can't
+ * hover, so there the labels are always shown.
  */
 export function WorldLabels({ hover, setHover }: WorldProps) {
   const stage = useStage();
+  const noHover = useNoHover();
   return (
     <>
       {graph.regions.map((r) => {
         const on = hover === r.id;
         return (
-          <Label key={r.id} id={`region:${r.id}`} mode="below" off={8} shown={on}>
+          <Label key={r.id} id={`region:${r.id}`} mode="below" off={8} shown={on || noHover}>
             <button
               type="button"
               onClick={() => {

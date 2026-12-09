@@ -6,10 +6,11 @@ import type * as THREE from "three";
 import { Drawer } from "@/components/Drawer";
 import { experienceById, regionById, type RegionId, type TagId } from "@/lib/graph";
 import { layoutRegion } from "@/lib/layout";
+import { useReducedMotion } from "@/lib/media";
 import { takePendingOpen, type View } from "@/lib/route";
 import { LabelLayer, LabelPlacer } from "./labels";
 import { SkillBoxes } from "./SkillBoxes";
-import { LabelRegistry, StageContext, WireRegistry, type StageApi } from "./stageContext";
+import { LabelRegistry, MotionContext, StageContext, WireRegistry, type StageApi } from "./stageContext";
 import { WirePlacer } from "./wires";
 import { RegionLabels, RegionScene } from "./RegionScene";
 import { WorldLabels, WorldScene } from "./WorldScene";
@@ -63,6 +64,7 @@ export default function Stage({ view, activeTags }: { view: View; activeTags: Se
   const rot = useRef<Rotation>({ target: 0, current: 0 });
   const drag = useRef<{ x: number; r: number; moved: boolean } | null>(null);
   const lastGestureWasDrag = useRef(false);
+  const reducedMotion = useReducedMotion();
   const pointerOver = useRef(false);
   const [hoverRegion, setHoverRegion] = useState<RegionId | null>(null);
   // Moving from a terrain to its label (or back) crosses a small gap; a short
@@ -206,66 +208,68 @@ export default function Stage({ view, activeTags }: { view: View; activeTags: Se
 
   return (
     <StageContext.Provider value={api}>
-      <div ref={root} className="relative">
-        {region && (
-          <SkillBoxes
-            used={usedSkills}
-            lit={litSkills}
-            pinned={pinnedSkill}
-            setHoverSkill={setHoverSkill}
-            togglePin={togglePin}
+      <MotionContext.Provider value={reducedMotion}>
+        <div ref={root} className="relative">
+          {region && (
+            <SkillBoxes
+              used={usedSkills}
+              lit={litSkills}
+              pinned={pinnedSkill}
+              setHoverSkill={setHoverSkill}
+              togglePin={togglePin}
+            />
+          )}
+          <svg
+            ref={svg}
+            aria-hidden="true"
+            className="wires pointer-events-none absolute inset-0 z-[1] size-full overflow-visible max-[700px]:hidden"
           />
-        )}
-        <svg
-          ref={svg}
-          aria-hidden="true"
-          className="wires pointer-events-none absolute inset-0 z-[1] size-full overflow-visible max-[700px]:hidden"
-        />
-        {/* The drawer overlays the map from the right; under 600px it flows below it. */}
-        <div className="relative">
-          <div
-            ref={wrap}
-            onPointerDown={onPointerDown}
-            className="relative h-[clamp(460px,52vw,620px)] cursor-grab touch-pan-y select-none max-[700px]:h-[520px]"
-          >
-            <Canvas
-              orthographic
-              camera={{ manual: true, near: 0.1, far: 200, position: [20, 17.6, 20] }}
-              dpr={[1, 2]}
-              gl={{ antialias: true, alpha: true }}
-              legacy
-              linear
-              flat
-              aria-label="Interactive 3D map"
-              onCreated={(state) => {
-                // Dev only: lets browser tests inspect the scene.
-                if (process.env.NODE_ENV !== "production") Object.assign(window, { __r3f: state });
-              }}
+          {/* The drawer overlays the map from the right; under 600px it flows below it. */}
+          <div className="relative">
+            <div
+              ref={wrap}
+              onPointerDown={onPointerDown}
+              className="relative h-[clamp(460px,52vw,620px)] cursor-grab touch-pan-y select-none max-[700px]:h-[520px]"
             >
-              <CameraRig view={view} />
-              <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
-              <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
-              <Turntable rot={rot}>
+              <Canvas
+                orthographic
+                camera={{ manual: true, near: 0.1, far: 200, position: [20, 17.6, 20] }}
+                dpr={[1, 2]}
+                gl={{ antialias: true, alpha: true }}
+                legacy
+                linear
+                flat
+                aria-label="Interactive 3D map"
+                onCreated={(state) => {
+                  // Dev only: lets browser tests inspect the scene.
+                  if (process.env.NODE_ENV !== "production") Object.assign(window, { __r3f: state });
+                }}
+              >
+                <CameraRig view={view} />
+                <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
+                <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
+                <Turntable rot={rot}>
+                  {regionProps ? (
+                    <RegionScene key={regionProps.region.id} {...regionProps} />
+                  ) : (
+                    <WorldScene hover={hoverRegion} setHover={setHover} />
+                  )}
+                </Turntable>
+                <LabelPlacer />
+                <WirePlacer />
+              </Canvas>
+              <LabelLayer>
                 {regionProps ? (
-                  <RegionScene key={regionProps.region.id} {...regionProps} />
+                  <RegionLabels key={regionProps.region.id} {...regionProps} />
                 ) : (
-                  <WorldScene hover={hoverRegion} setHover={setHover} />
+                  <WorldLabels hover={hoverRegion} setHover={setHover} />
                 )}
-              </Turntable>
-              <LabelPlacer />
-              <WirePlacer />
-            </Canvas>
-            <LabelLayer>
-              {regionProps ? (
-                <RegionLabels key={regionProps.region.id} {...regionProps} />
-              ) : (
-                <WorldLabels hover={hoverRegion} setHover={setHover} />
-              )}
-            </LabelLayer>
+              </LabelLayer>
+            </div>
+            {region && openId && <Drawer id={openId} view={view} onClose={closeDrawer} />}
           </div>
-          {region && openId && <Drawer id={openId} view={view} onClose={closeDrawer} />}
         </div>
-      </div>
+      </MotionContext.Provider>
     </StageContext.Provider>
   );
 }
