@@ -6,7 +6,8 @@ import type * as THREE from "three";
 import { experienceById, graph, type Region } from "@/lib/graph";
 import { EDGE_LABEL_T, MEI_POS, MINIATURE, type NodePlacement } from "@/lib/layout";
 import { Anchor, Label } from "./labels";
-import { Board, Dashed, Part, Pedestal } from "./parts";
+import { Bust, Model } from "./models";
+import { Board, Dashed, Pedestal } from "./parts";
 import { useStage } from "./stageContext";
 import { Terrain } from "./terrains";
 
@@ -17,6 +18,8 @@ export interface RegionProps {
   highlighted: Set<string>;
   /** Experiences with none of the active tags. */
   dimmed: Set<string>;
+  /** The experience under the pointer (drives the hover animations). */
+  hoverNode: string | null;
   setHover: (id: string | null) => void;
   onOpen: (id: string) => void;
 }
@@ -29,7 +32,7 @@ const MODEL_SCALE = 1.15;
 const BUST_SCALE = 1.3;
 
 /** Region close-up (3D): board, Mei, one pedestal per experience, edges, links, terrain miniature. */
-export function RegionScene({ region, placements, dimmed, setHover, onOpen }: RegionProps) {
+export function RegionScene({ region, placements, dimmed, hoverNode, setHover, onOpen }: RegionProps) {
   const [mx, mz] = MEI_POS;
   const at = new Map(placements.map((p) => [p.id, p]));
   return (
@@ -39,8 +42,7 @@ export function RegionScene({ region, placements, dimmed, setHover, onOpen }: Re
       <group position={[mx, 0, mz]}>
         <Pedestal />
         <group position={[0, 0.08, 0]} scale={BUST_SCALE}>
-          {/* Placeholder until step 5: the bust. */}
-          <Part geo={["box", 0.5, 1.1, 0.4]} color={0xf1f0eb} position={[0, 0.55, 0]} />
+          <Bust />
         </group>
         <Anchor id="mei" position={[0, 0, 0]} />
       </group>
@@ -52,7 +54,13 @@ export function RegionScene({ region, placements, dimmed, setHover, onOpen }: Re
             id={`edge:${p.id}`}
             position={[mx + (p.x - mx) * EDGE_LABEL_T, 0.05, mz + (p.z - mz) * EDGE_LABEL_T]}
           />
-          <ExperienceNode placement={p} dim={dimmed.has(p.id)} setHover={setHover} onOpen={onOpen} />
+          <ExperienceNode
+            placement={p}
+            dim={dimmed.has(p.id)}
+            hovered={hoverNode === p.id}
+            setHover={setHover}
+            onOpen={onOpen}
+          />
         </group>
       ))}
 
@@ -77,11 +85,13 @@ export function RegionScene({ region, placements, dimmed, setHover, onOpen }: Re
 function ExperienceNode({
   placement: p,
   dim,
+  hovered,
   setHover,
   onOpen,
 }: {
   placement: NodePlacement;
   dim: boolean;
+  hovered: boolean;
   setHover: (id: string | null) => void;
   onOpen: (id: string) => void;
 }) {
@@ -118,8 +128,7 @@ function ExperienceNode({
     >
       <Pedestal />
       <group position={[0, 0.08, 0]} scale={MODEL_SCALE}>
-        {/* Placeholder until step 5: experienceById(p.id).model */}
-        <Part geo={["box", 0.7, 0.7, 0.7]} color={0xd9d4c7} position={[0, 0.35, 0]} />
+        <Model id={experienceById(p.id).model.id} hovered={hovered} dim={dim} />
       </group>
       {/* Label anchor: above the model in the back half, otherwise at the pedestal. */}
       <Anchor id={`node:${p.id}`} position={[0, p.back ? 1.75 : 0, 0]} />

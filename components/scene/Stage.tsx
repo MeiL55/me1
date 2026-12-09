@@ -199,6 +199,7 @@ export default function Stage({ view, activeTags }: { view: View; activeTags: Se
     placements,
     highlighted,
     dimmed,
+    hoverNode,
     setHover: setHoverNode,
     onOpen: setOpenId,
   };
@@ -236,6 +237,10 @@ export default function Stage({ view, activeTags }: { view: View; activeTags: Se
               linear
               flat
               aria-label="Interactive 3D map"
+              onCreated={(state) => {
+                // Dev only: lets browser tests inspect the scene.
+                if (process.env.NODE_ENV !== "production") Object.assign(window, { __r3f: state });
+              }}
             >
               <CameraRig view={view} />
               <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
