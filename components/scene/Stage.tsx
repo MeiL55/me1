@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
 import type { RegionId } from "@/lib/graph";
 import type { View } from "@/lib/route";
@@ -59,6 +59,15 @@ export default function Stage({ view }: { view: View }) {
   const lastGestureWasDrag = useRef(false);
   const pointerOver = useRef(false);
   const [hoverRegion, setHoverRegion] = useState<RegionId | null>(null);
+  // Moving from a terrain to its label (or back) crosses a small gap; a short
+  // grace period before un-hovering keeps the label from flickering shut.
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const setHover = useCallback((id: RegionId | null) => {
+    clearTimeout(hoverTimer.current);
+    if (id) setHoverRegion(id);
+    else hoverTimer.current = setTimeout(() => setHoverRegion(null), 100);
+  }, []);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   const setCursor = () => {
     if (wrap.current)
@@ -81,6 +90,7 @@ export default function Stage({ view }: { view: View }) {
   useEffect(() => {
     rot.current.target = rot.current.current = 0;
     pointerOver.current = false;
+    clearTimeout(hoverTimer.current);
     setHoverRegion(null);
     setCursor();
   }, [view]);
@@ -134,7 +144,7 @@ export default function Stage({ view }: { view: View }) {
           <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
           <Turntable rot={rot}>
             {view === "world" ? (
-              <WorldScene hover={hoverRegion} setHover={setHoverRegion} />
+              <WorldScene hover={hoverRegion} setHover={setHover} />
             ) : (
               <Board w={12} d={12} />
             )}
@@ -142,7 +152,7 @@ export default function Stage({ view }: { view: View }) {
           <LabelPlacer />
         </Canvas>
         <LabelLayer>
-          {view === "world" && <WorldLabels hover={hoverRegion} setHover={setHoverRegion} />}
+          {view === "world" && <WorldLabels hover={hoverRegion} setHover={setHover} />}
         </LabelLayer>
       </div>
     </StageContext.Provider>

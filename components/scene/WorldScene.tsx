@@ -84,7 +84,11 @@ function RegionTerrain({
   );
 }
 
-/** World view (HTML): one label per region, below its anchor. */
+/**
+ * World view (HTML): one label per region, below its anchor.
+ * Labels stay hidden so they don't cover the terrains; hovering a terrain
+ * (or focusing its label with the keyboard) shows it.
+ */
 export function WorldLabels({ hover, setHover }: WorldProps) {
   const stage = useStage();
   return (
@@ -92,14 +96,16 @@ export function WorldLabels({ hover, setHover }: WorldProps) {
       {graph.regions.map((r) => {
         const on = hover === r.id;
         return (
-          <Label key={r.id} id={`region:${r.id}`} mode="below" off={8}>
+          <Label key={r.id} id={`region:${r.id}`} mode="below" off={8} shown={on}>
             <button
               type="button"
               onClick={() => {
                 if (!stage.wasDrag()) go(r.id);
               }}
-              onMouseEnter={() => setHover(r.id)}
-              onMouseLeave={() => setHover(null)}
+              onPointerEnter={() => setHover(r.id)}
+              onPointerLeave={() => setHover(null)}
+              onFocus={() => setHover(r.id)}
+              onBlur={() => setHover(null)}
               className={`rounded-xl border-[1.5px] border-ink px-3.5 py-2 text-center transition-colors duration-150 ${
                 on ? "bg-ink text-paper" : "bg-card text-ink"
               }`}

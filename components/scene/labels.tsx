@@ -44,16 +44,21 @@ export function LabelLayer({ children }: { children: ReactNode }) {
   return <div className="pointer-events-none absolute inset-0 z-[2] overflow-hidden">{children}</div>;
 }
 
-/** One HTML label. `off` is the pixel offset from the anchor (demo: label(..., mode, off)). */
+/**
+ * One HTML label. `off` is the pixel offset from the anchor (demo: label(..., mode, off)).
+ * `shown={false}` fades it out and lets the pointer pass through to the scene below.
+ */
 export function Label({
   id,
   mode,
   off = 0,
+  shown = true,
   children,
 }: {
   id: string;
   mode: LabelMode;
   off?: number;
+  shown?: boolean;
   children: ReactNode;
 }) {
   const { labels } = useStage();
@@ -64,7 +69,9 @@ export function Label({
   return (
     <div
       ref={ref}
-      className="pointer-events-auto absolute top-0 left-0 whitespace-nowrap will-change-transform"
+      className={`absolute top-0 left-0 whitespace-nowrap transition-opacity duration-150 will-change-transform ${
+        shown ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+      }`}
       style={{ visibility: "hidden" }}
     >
       {children}
