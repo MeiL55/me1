@@ -12,6 +12,14 @@ export function Header() {
         <p className="flex flex-wrap gap-x-[18px] gap-y-1.5 text-[15px]">
           <a href={links.github} className="underline">GitHub</a>
           <a href={links.linkedin} className="underline">LinkedIn</a>
+          <a
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${links.resume}`}
+            target="_blank"
+            rel="noopener"
+            className="underline"
+          >
+            Resume (PDF)
+          </a>
           <span className="text-muted">{links.email}</span>
         </p>
       </div>

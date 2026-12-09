@@ -71,7 +71,8 @@ export interface Graph {
     updated: string;
     tagline: string;
     identity: string;
-    links: { github: string; linkedin: string; email: string };
+    /** `resume` is a path under public/, without the basePath. */
+    links: { github: string; linkedin: string; email: string; resume: string };
     education: { school: string; degree: string; time: string; gpa: string };
   };
   person: { id: string; label: string; model: ModelSpec };
