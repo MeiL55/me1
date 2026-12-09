@@ -53,12 +53,15 @@ export function Label({
   mode,
   off = 0,
   shown = true,
+  interactive = true,
   children,
 }: {
   id: string;
   mode: LabelMode;
   off?: number;
   shown?: boolean;
+  /** false: purely informational, the pointer passes through (Mei's pill, edge labels). */
+  interactive?: boolean;
   children: ReactNode;
 }) {
   const { labels } = useStage();
@@ -70,7 +73,7 @@ export function Label({
     <div
       ref={ref}
       className={`absolute top-0 left-0 whitespace-nowrap transition-opacity duration-150 will-change-transform ${
-        shown ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        !shown ? "pointer-events-none opacity-0" : interactive ? "pointer-events-auto" : "pointer-events-none"
       }`}
       style={{ visibility: "hidden" }}
     >

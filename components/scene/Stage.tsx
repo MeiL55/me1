@@ -3,11 +3,13 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type * as THREE from "three";
-import type { RegionId } from "@/lib/graph";
-import type { View } from "@/lib/route";
+import { Drawer } from "@/components/Drawer";
+import { regionById, type RegionId } from "@/lib/graph";
+import { layoutRegion } from "@/lib/layout";
+import { takePendingOpen, type View } from "@/lib/route";
 import { LabelLayer, LabelPlacer } from "./labels";
-import { Board } from "./parts";
 import { LabelRegistry, StageContext, type StageApi } from "./stageContext";
+import { RegionLabels, RegionScene } from "./RegionScene";
 import { WorldLabels, WorldScene } from "./WorldScene";
 
 // three r155+ dropped "legacy" light units; multiplying by π restores the r128 demo's brightness.
@@ -69,6 +71,23 @@ export default function Stage({ view }: { view: View }) {
   }, []);
   useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
+  const [hoverNode, setHoverNode] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const closeDrawer = useCallback(() => setOpenId(null), []);
+
+  // Stage width decides the narrow (<700px) layout, as in the demo (wrap.clientWidth).
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = wrap.current!;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    setWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+  const narrow = width > 0 && width < 700;
+  const region = view === "world" ? null : regionById(view);
+  const placements = useMemo(() => (region ? layoutRegion(region, narrow) : []), [region, narrow]);
+
   const setCursor = () => {
     if (wrap.current)
       wrap.current.style.cursor = drag.current?.moved ? "grabbing" : pointerOver.current ? "pointer" : "grab";
@@ -92,6 +111,9 @@ export default function Stage({ view }: { view: View }) {
     pointerOver.current = false;
     clearTimeout(hoverTimer.current);
     setHoverRegion(null);
+    setHoverNode(null);
+    // A jump from another region's drawer reopens the same experience here.
+    setOpenId(takePendingOpen());
     setCursor();
   }, [view]);
 
@@ -122,38 +144,54 @@ export default function Stage({ view }: { view: View }) {
     window.addEventListener("pointercancel", up);
   };
 
+  const regionProps = region && {
+    region,
+    placements,
+    hover: hoverNode,
+    setHover: setHoverNode,
+    onOpen: setOpenId,
+  };
+
   return (
     <StageContext.Provider value={api}>
-      <div
-        ref={wrap}
-        onPointerDown={onPointerDown}
-        className="relative h-[clamp(460px,52vw,620px)] cursor-grab touch-pan-y select-none max-[700px]:h-[520px]"
-      >
-        <Canvas
-          orthographic
-          camera={{ manual: true, near: 0.1, far: 200, position: [20, 17.6, 20] }}
-          dpr={[1, 2]}
-          gl={{ antialias: true, alpha: true }}
-          legacy
-          linear
-          flat
-          aria-label="Interactive 3D map"
+      {/* The drawer overlays the map from the right; under 600px it flows below it. */}
+      <div className="relative">
+        <div
+          ref={wrap}
+          onPointerDown={onPointerDown}
+          className="relative h-[clamp(460px,52vw,620px)] cursor-grab touch-pan-y select-none max-[700px]:h-[520px]"
         >
-          <CameraRig view={view} />
-          <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
-          <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
-          <Turntable rot={rot}>
-            {view === "world" ? (
-              <WorldScene hover={hoverRegion} setHover={setHover} />
+          <Canvas
+            orthographic
+            camera={{ manual: true, near: 0.1, far: 200, position: [20, 17.6, 20] }}
+            dpr={[1, 2]}
+            gl={{ antialias: true, alpha: true }}
+            legacy
+            linear
+            flat
+            aria-label="Interactive 3D map"
+          >
+            <CameraRig view={view} />
+            <hemisphereLight args={[0xffffff, 0x9d988b, 0.72 * LIGHT_UNITS]} />
+            <directionalLight position={[6, 14, 3]} intensity={0.55 * LIGHT_UNITS} />
+            <Turntable rot={rot}>
+              {regionProps ? (
+                <RegionScene key={regionProps.region.id} {...regionProps} />
+              ) : (
+                <WorldScene hover={hoverRegion} setHover={setHover} />
+              )}
+            </Turntable>
+            <LabelPlacer />
+          </Canvas>
+          <LabelLayer>
+            {regionProps ? (
+              <RegionLabels key={regionProps.region.id} {...regionProps} />
             ) : (
-              <Board w={12} d={12} />
+              <WorldLabels hover={hoverRegion} setHover={setHover} />
             )}
-          </Turntable>
-          <LabelPlacer />
-        </Canvas>
-        <LabelLayer>
-          {view === "world" && <WorldLabels hover={hoverRegion} setHover={setHover} />}
-        </LabelLayer>
+          </LabelLayer>
+        </div>
+        {region && openId && <Drawer id={openId} view={view} onClose={closeDrawer} />}
       </div>
     </StageContext.Provider>
   );

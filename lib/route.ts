@@ -12,9 +12,23 @@ export function readView(): View {
   return isRegionId(h) ? h : "world";
 }
 
-/** Navigate to a view by setting the URL hash (#world, #data, #people, #society). */
-export function go(view: View): void {
+let pendingOpen: string | null = null;
+
+/**
+ * Navigate to a view by setting the URL hash (#world, #data, #people, #society).
+ * `openId` reopens that experience's drawer once the new view is built
+ * (the drawer's "On the map in" jump between regions).
+ */
+export function go(view: View, openId?: string): void {
+  pendingOpen = openId ?? null;
   if (window.location.hash.slice(1) !== view) window.location.hash = view;
+}
+
+/** The experience a go() call asked to open, consumed once by the stage. */
+export function takePendingOpen(): string | null {
+  const id = pendingOpen;
+  pendingOpen = null;
+  return id;
 }
 
 function prefersReducedMotion(): boolean {

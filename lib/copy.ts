@@ -21,4 +21,8 @@ export const COPY = {
     society: "People and society",
   } satisfies Record<RegionId, string>,
   places: (n: number) => `${n} places`,
+  drawerSkills: "Skills",
+  drawerRegions: "On the map in",
+  youAreHere: "you are here",
+  close: "Close",
 };

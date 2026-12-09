@@ -141,6 +141,11 @@ export function Tree({ x, z, s = 1 }: { x: number; z: number; s?: number }) {
   );
 }
 
+/** White disc every node stands on (demo: pedestal()). */
+export function Pedestal() {
+  return <Part geo={["cyl", 0.95, 0.95, 0.08, 36]} color={0xfbfaf7} position={[0, 0.04, 0]} />;
+}
+
 /** White slab on a darker base (demo: board()). */
 export function Board({ w, d }: { w: number; d: number }) {
   return (
