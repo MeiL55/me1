@@ -643,8 +643,6 @@
   },
   "openQuestions": [
     "Every experience has an empty `why`: Mei should write, in her own words, why she did it. Do not invent these.",
-    "Tesla scale differs between resumes: 100+ tables / 5+ databases (SWE CV) vs 200+ tables / 10+ databases (ECE CV). The demo uses 200+/10+; confirm.",
-    "SocWeB video count differs: 50K+ (SWE CV) vs 200K+ (ECE CV). The demo uses 200K+; confirm.",
     "Edge labels (e.g. \"Built for planners at\") and link labels (\"language as data\", \"systems from the inside\") are drafts; Mei may rewrite them."
   ]
 }
