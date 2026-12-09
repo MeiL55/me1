@@ -1,9 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { COPY } from "@/lib/copy";
 import { graph, regionById, TAG_IDS, type TagId } from "@/lib/graph";
 import { go, useRoutedView } from "@/lib/route";
+
+// three.js only runs in the browser, so the stage is left out of prerendering.
+// The placeholder keeps the stage's height so the page doesn't jump when it loads.
+const Stage = dynamic(() => import("./scene/Stage"), {
+  ssr: false,
+  loading: () => <div className="h-[clamp(460px,52vw,620px)] max-[700px]:h-[520px]" />,
+});
 
 export function MapSection() {
   const { view, fading } = useRoutedView();
@@ -61,10 +69,7 @@ export function MapSection() {
           className="relative isolate mt-[22px] transition-opacity duration-[180ms]"
           style={{ opacity: fading ? 0 : 1 }}
         >
-          {/* Step 1 placeholder: the 3D stage (canvas, labels, wires, drawer) arrives in step 2. */}
-          <div className="grid h-[clamp(460px,52vw,620px)] place-items-center rounded-2xl border border-dashed border-line text-muted max-[700px]:h-[520px]">
-            3D {region ? "region" : "world"} scene: step 2
-          </div>
+          <Stage view={view} />
         </div>
 
         <div className="mt-3.5 flex flex-wrap justify-between gap-x-6 gap-y-2.5 text-sm text-muted">
